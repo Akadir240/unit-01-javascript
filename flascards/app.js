@@ -22,53 +22,63 @@ function startApp() {
   document.addEventListener("keydown", checkKey);
 
   showCard(current);
+
+  document.getElementById("shuffleBtn").addEventListener("click", shuffleCard);
+  document.getElementById("gotBtn").addEventListener("click", markGot);
+  document.getElementById("missBtn").addEventListener("click", markMissed);
+  document.getElementById("resetBtn").addEventListener("click", resetScore);
+
+  updateScore();
+  showCountDown();
+
+
 }
 
 function getDomain(objective) {
- switch(objective.charAt(0)) {
-   case "1" : return "Operators, Methods, and Keywords";
-   case "2" : return "Variables, Data Types, and Functions";
-   case "3" : return "Decisions and Loops";
-   case "4" : return "Document Object Model";
-   case "5" : return "HTML Forms";
-   default : return "Unknown Domain";   
- }
+  switch (objective.charAt(0)) {
+    case "1": return "Operators, Methods, and Keywords";
+    case "2": return "Variables, Data Types, and Functions";
+    case "3": return "Decisions and Loops";
+    case "4": return "Document Object Model";
+    case "5": return "HTML Forms";
+    default: return "Unknown Domain";
+  }
 }
 
 
 
 function card(question, answer, objective) {
-    this.question = question;
-    this.answer = answer;
-    this.objective = objective;
-    this.getLabel = function() { 
-      return "Objective " + this.objective + " | " + getDomain(objective);
-    }
+  this.question = question;
+  this.answer = answer;
+  this.objective = objective;
+  this.getLabel = function () {
+    return this.objective + " | " + getDomain(this.objective);
+  }
 }
 
 
 let deck = [
-new card('"5" + 3', "53", "1.1"),
-new card("2","let a = 5; let b = a++; what is the value of b?", "5", "1.1"),
-new card("3","typeof null", "object", "2.1"),
-new card("4","typeof NaN", "number", "2.1"),
-new card("5",'"5" == 5', "true", "3.1"),
-new card("6",'"5" === 5', "false", "3.1"),
-new card("7","NaN === NaN", "false", "3.1"),
-new card("8",'(parseInt("3.9"))', "3", "2.1"),
-new card("9","(2.5).toFixed(1) returns what type?", "string", "2.1"),
-new card("10","Math.round(-2.5)", "-2", "2.1")
+  new card('"5" + 3', "53", "1.1"),
+  new card("let a = 5; let b = a++; what is the value of b?", "5", "1.1"),
+  new card("typeof null", "object", "2.1"),
+  new card("typeof NaN", "number", "2.1"),
+  new card('5 == "5"', "true", "3.1"),
+  new card('"5" === 5', "false", "3.1"),
+  new card("NaN === NaN", "false", "3.1"),
+  new card('(parseInt("3.9"))', "3", "2.1"),
+  new card("(2.5).toFixed(1) returns what type?", "string", "2.1"),
+  new card("Math.round(-2.5)", "-2", "2.1")
 ]
- 
+
 let current = 0
 
 function showCard(index) {
-    let card = deck[index];
-    document.getElementById("cardLabel").textContent = deck[index].getLabel();
-    document.getElementById("cardQuestion").textContent = deck[index].question;
-    document.getElementById("cardAnswer").textContent = deck[index].answer;
-    document.getElementById("cardAnswer").style.display = "none";
-    document.getElementById("cardNumber").textContent = "Card " + (index + 1) + " of " + deck.length;
+  let card = deck[index];
+  document.getElementById("cardLabel").textContent = deck[index].getLabel();
+  document.getElementById("cardQuestion").textContent = deck[index].question;
+  document.getElementById("cardAnswer").textContent = deck[index].answer;
+  document.getElementById("cardAnswer").style.display = "none";
+  document.getElementById("cardNumber").textContent = "Card " + (index + 1) + " of " + deck.length;
 }
 
 function flipCard() {
@@ -100,5 +110,70 @@ function unhighlightCard() {
 function checkKey(event) {
   if (event.key === "ArrowRight") {
     nextCard();
+  }
+}
+// Checkpoint 4
+let gotIt = 0;
+let missed = 0;
+
+function getRandom(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffleCard() {
+  current = Math.floor(Math.random() * deck.length - 1);
+  showCard(current);
+}
+
+
+function updateScore() {
+    if (document.getElementById("scoreMsg").textContent === "") {
+        document.getElementById("scoreMsg").textContent = "No cards scored yet.";
+    } else {
+        document.getElementById("scoreMsg").textContent = gotIt + " of " + (gotIt + missed) + " correct (" + Math.round((gotIt / (gotIt + missed)) * 100) + "%)"
+    }
+
+
+    if (Math.round((gotIt / (gotIt + missed)) * 100).toFixed(1) >= 90) {
+        document.getElementById("scoreMsg").textContent += "Exam ready!";
+    } else if (Math.round((gotIt / (gotIt + missed)) * 100).toFixed(1) >= 80) {
+        document.getElementById("scoreMsg").textContent += "Almost there. Keep flipping.";
+    } else if (Math.round((gotIt / (gotIt + missed)) * 100).toFixed(1) >= 70) {
+        document.getElementById("scoreMsg").textContent += "Flip your missed cards again.";
+    }
+}
+
+function markGot() {
+  gotIt += 1;
+  current++;
+  updateScore();
+
+}
+
+function markMissed() {
+  missed += 1;
+  current++;
+  updateScore();
+
+
+}
+
+function resetScore() {
+  let reset = confirm("Reset your score to 0?")
+  if (reset === true){
+    gotIt = 0;
+    missed = 0;
+    document.getElementById("scoreMsg").style.display = ""
+    updateScore();
+  }
+  }
+
+
+function showCountDown() {
+  let date = new Date();
+  document.getElementById("countdown").textContent = Math.ceil((EXAM_DATE - date) / (1000 * 60 * 60 * 24)) + "days until exam day" + EXAM_DATE.toLocaleDateString
+    ("en-US");
+  if (date >= EXAM_DATE) {
+    document.getElementById("countdown").textContent = "Exam day is here" + EXAM_DATE.toLocaleDateString("en-US") + " You've got this";
   }
 }
