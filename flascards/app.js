@@ -1,6 +1,6 @@
 "use strict";
 
-const EXAM_DATE = new Date("2026, 10, 25");
+const EXAM_DATE = new Date("2026, 10, 26");
 
 let msg = document.getElementById("screenMsg");
 
@@ -177,3 +177,36 @@ function showCountDown() {
     document.getElementById("countdown").textContent = "Exam day is here" + EXAM_DATE.toLocaleDateString("en-US") + " You've got this";
   }
 }
+
+
+//Checkpoint 5
+
+function renderList() {
+    document.getElementById("cardList").innerHTML = "";
+    for (let i = 0; i < deck.length; i++) {
+        let li = document.createElement("li");
+        li.textContent = deck[i].question + " [" + deck[i].answer + "]";
+        document.getElementById("cardList").appendChild(li);
+    }
+    document.getElementById("cardCount").textContent = deck.length;
+}
+function searchDeck() {
+    let search = document.getElementById("searchBox").value.toLowerCase();
+    let lists = document.getElementsByTagName("li");
+// couldn't write it simpler
+    for (let i = 0; i < lists.length; i++) {
+        if (search.trim() === "") {
+            lists[i].classList = "";
+            document.getElementById("searchMsg").textContent = "";
+        }
+        else if (lists[i].textContent.toLowerCase().includes(search.trim())) {
+            lists[i].classList = "match";
+        } else {
+            lists[i].classList = "";
+            document.getElementById("searchMsg").textContent = "";
+        }
+    }
+    document.getElementById("searchMsg").textContent = document.getElementsByClassName("match").length + " matches found for " + '"' + search + '"';
+}
+
+// Checkpoint 6
